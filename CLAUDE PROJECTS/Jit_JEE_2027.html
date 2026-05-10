@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jit JEE 2027 — SYSTEM INTERFACE</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & ROOT
+   ============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg0: #020c16;
+  --bg1: #041020;
+  --bg2: #071828;
+  --bg3: #0a2035;
+  --panel: rgba(6,20,38,0.92);
+  --panel2: rgba(10,30,55,0.85);
+  --border: rgba(0,180,255,0.18);
+  --border2: rgba(0,180,255,0.35);
+  --border3: rgba(0,180,255,0.6);
+  --glow: rgba(0,180,255,0.08);
+  --glow2: rgba(0,180,255,0.15);
+  --blue: #00b4ff;
+  --blue2: #4dd6ff;
+  --blue3: #b3eeff;
+  --cyan: #00fff7;
+  --gold: #ffd700;
+  --gold2: #ffec6e;
+  --gold-dim: rgba(255,215,0,0.12);
+  --red: #ff3c5a;
+  --red-dim: rgba(255,60,90,0.12);
+  --green: #00e5a0;
+  --green-dim: rgba(0,229,160,0.1);
+  --purple: #a855f7;
+  --purple-dim: rgba(168,85,247,0.12);
+  --text: #c8e8ff;
+  --text2: #6eaad4;
+  --text3: #3a6a8a;
+  --font-hud: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg0);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* Particle canvas background */
+#bg-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px 60px;
+}
+
+/* ============================================================
+   HEADER / COVER
+   ============================================================ */
+.system-boot {
+  text-align: center;
+  padding: 40px 20px 32px;
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.system-boot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0,180,255,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.boot-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--blue);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  animation: blink-fade 2s ease-in-out infinite;
+}
+
+@keyframes blink-fade {
+  0%,100%{opacity:1} 50%{opacity:0.4}
+}
+
+.system-title {
+  font-family: var(--font-hud);
+  font-size: clamp(22px, 5vw, 42px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--blue2);
+  text-shadow: 0 0 30px rgba(0,180,255,0.5), 0 0 60px rgba(0,180,255,0.2);
+  margin-bottom: 6px;
+  animation: title-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes title-glow {
+  from { text-shadow: 0 0 20px rgba(0,180,255,0.4), 0 0 40px rgba(0,180,255,0.15); }
+  to   { text-shadow: 0 0 40px rgba(0,180,255,0.7), 0 0 80px rgba(0,180,255,0.3); }
+}
+
+.system-sub {
+  font-family: var(--font-hud);
+  font-size: clamp(12px, 2.5vw, 18px);
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 16px rgba(255,215,0,0.4);
+  margin-bottom: 24px;
+}
+
+.status-bar-top {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.status-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding: 5px 14px;
+  border: 1px solid var(--border2);
+  background: var(--panel);
+  color: var(--blue2);
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  text-transform: uppercase;
+}
+
+.status-chip.gold {
+  border-color: rgba(255,215,0,0.35);
+  color: var(--gold2);
+}
+
+/* Countdown */
+.countdown-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 24px auto 0;
+  max-width: 500px;
+}
+
+.cd-segment {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-top: 2px solid var(--blue);
+  padding: 12px 8px 8px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 0 16px rgba(0,180,255,0.1);
+}
+
+.cd-segment::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  box-shadow: 0 0 8px var(--blue);
+}
+
+.cd-num {
+  font-family: var(--font-hud);
+  font-size: clamp(20px, 4vw, 32px);
+  font-weight: 700;
+  color: var(--blue2);
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(0,180,255,0.5);
+}
+
+.cd-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.cd-sep {
+  font-family: var(--font-hud);
+  font-size: 20px;
+  color: var(--blue);
+  animation: blink-fade 1s step-end infinite;
+  margin-bottom: 16px;
+}
+
+/* ============================================================
+   NAV TABS
+   ============================================================ */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 28px 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  font-family: var(--font-hud);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tab-btn:hover { color: var(--blue2); border-color: var(--border); }
+
+.tab-btn.active {
+  color: var(--blue2);
+  border-color: var(--border2);
+  background: var(--glow2);
+  border-bottom-color: var(--blue);
+  text-shadow: 0 0 8px rgba(0,180,255,0.4);
+}
+
+/* ============================================================
+   SECTION / PANEL
+   ============================================================ */
+.section { display: none; animation: section-in 0.3s ease; }
+.section.active { display: block; }
+
+@keyframes section-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--border2);
+  position: relative;
+  margin-bottom: 16px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--blue2), transparent);
+  opacity: 0.5;
+}
+
+.panel-title {
+  font-family: var(--font-hud);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--blue);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-title::before {
+  content: '?';
+  font-size: 7px;
+  color: var(--blue);
+  text-shadow: 0 0 8px var(--blue);
+}
+
+.panel-title .badge {
+  font-size: 8px;
+  background: var(--glow2);
+  border: 1px solid var(--border2);
+  color: var(--blue2);
+  padding: 2px 8px;
+  margin-left: auto;
+}
+
+/* Corner decorations */
+.panel::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 20px; height: 20px;
+  border-bottom: 1px solid var(--border2);
+  border-right: 1px solid var(--border2);
+}
+
+/* ============================================================
+   QUEST / DAILY PLANNER
+   ============================================================ */
+.quest-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.quest-date {
+  font-family: var(--font-hud);
+  font-size: clamp(16px, 3vw, 22px);
+  color: var(--blue2);
+  font-weight: 700;
+}
+
+.quest-day-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  background: var(--gold-dim);
+  border: 1px solid rgba(255,215,0,0.3);
+  color: var(--gold2);
+  padding: 4px 12px;
+  letter-spacing: 0.1em;
+}
+
+.day-selector {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.day-selector::-webkit-scrollbar { display: none; }
+
+.day-btn {
+  font-family: var(--font-hud);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  padding: 8px 14px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  color: var(--text3);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  text-align: center;
+  min-width: 64px;
+}
+
+.day-btn:hover { border-color: var(--border2); color: var(--text2); }
+.day-btn.active {
+  border-color: var(--blue);
+  color: var(--blue2);
+  background: var(--glow2);
+  box-shadow: 0 0 12px rgba(0,180,255,0.15);
+}
+.day-btn.exam-day {
+  border-color: rgba(255,215,0,0.5);
+  color: var(--gold2);
+}
+.day-btn.exam-day.active {
+  background: var(--gold-dim);
+  box-shadow: 0 0 12px rgba(255,215,0,0.2);
+}
+
+.day-num { font-size: 14px; font-weight: 700; display: block; line-height: 1.2; }
+
+/* Session blocks */
+.session-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media(max-width:600px) { .session-grid { grid-template-columns: 1fr; } }
+
+.session-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 14px;
+  position: relative;
+}
+
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px currentColor;
+}
+.dot-morn { background: var(--gold); color: var(--gold); }
+.dot-noon { background: var(--blue); color: var(--blue); }
+.dot-eve  { background: var(--purple); color: var(--purple); }
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  background: rgba(0,0,0,0.2);
+}
+
+.task-item:hover { border-color: var(--border); background: var(--glow); }
+
+.task-item.done { opacity: 0.5; }
+.task-item.done .task-text { text-decoration: line-through; color: var(--text3); }
+
+.sys-checkbox {
+  width: 16px; height: 16px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--blue2);
+  transition: all 0.2s;
+}
+
+.task-item.done .sys-checkbox {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #000;
+  box-shadow: 0 0 8px rgba(0,180,255,0.4);
+}
+
+.task-text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  line-height: 1.3;
+}
+
+/* Non-negotiables */
+.nn-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nn-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255,215,0,0.3), transparent);
+}
+
+.nn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media(max-width:480px) { .nn-grid { grid-template-columns: 1fr; } }
+
+.nn-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nn-item:hover { border-color: var(--gold); background: var(--gold-dim); }
+.nn-item.done { border-color: rgba(255,215,0,0.25); }
+.nn-item.done .nn-label { text-decoration: line-through; color: var(--text3); }
+.nn-item.done .nn-check {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #000;
+  box-shadow: 0 0 8px rgba(255,215,0,0.4);
+}
+
+.nn-check {
+  width: 16px; height: 16px;
+  border: 1px solid rgba(255,215,0,0.4);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  transition: all 0.2s;
+}
+
+.nn-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.notes-area {
+  margin-top: 16px;
+}
+
+.notes-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sys-textarea {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px;
+  resize: vertical;
+  min-height: 70px;
+  outline: none;
+  line-height: 1.6;
+  transition: border-color 0.2s;
+}
+.sys-textarea:focus { border-color: var(--border3); }
+
+/* ============================================================
+   WEEKLY TRACKER
+   ============================================================ */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+@media(max-width:500px) { .week-grid { grid-template-columns: repeat(4,1fr); } }
+
+.week-cell {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.week-cell:hover { border-color: var(--border2); }
+.week-cell.today { border-color: var(--blue); box-shadow: 0 0 12px rgba(0,180,255,0.12); }
+.week-cell.done { border-color: var(--green); background: var(--green-dim); }
+.week-cell.exam { border-color: var(--gold); background: var(--gold-dim); }
+
+.wc-day { font-family: var(--font-mono); font-size: 8px; color: var(--text3); letter-spacing: 0.1em; margin-bottom: 4px; }
+.wc-date { font-family: var(--font-hud); font-size: 16px; font-weight: 700; color: var(--text2); margin-bottom: 8px; }
+.week-cell.today .wc-date { color: var(--blue2); text-shadow: 0 0 8px rgba(0,180,255,0.4); }
+.week-cell.exam .wc-date { color: var(--gold2); }
+
+.wc-pips { display: flex; gap: 3px; justify-content: center; }
+.wc-pip { width: 5px; height: 5px; border-radius: 50%; background: var(--border); transition: all 0.2s; }
+.wc-pip.lit { background: var(--blue2); box-shadow: 0 0 4px var(--blue2); }
+.wc-pip.lit-g { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.wc-pip.lit-gold { background: var(--gold); box-shadow: 0 0 4px var(--gold); }
+
+/* Subject progress bars */
+.subject-rows { display: flex; flex-direction: column; gap: 12px; }
+
+.subj-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 80px;
+  align-items: center;
+  gap: 12px;
+}
+
+.subj-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sn-p { color: var(--blue2); }
+.sn-c { color: var(--purple); }
+.sn-m { color: var(--green); }
+.sn-cs { color: var(--gold2); }
+
+.bar-track {
+  height: 8px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  position: relative;
+  cursor: pointer;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.4s ease;
+  position: relative;
+}
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 3px; height: 100%;
+  background: rgba(255,255,255,0.6);
+}
+
+.bf-p { background: linear-gradient(90deg, rgba(0,180,255,0.4), var(--blue2)); box-shadow: 0 0 8px rgba(0,180,255,0.3); }
+.bf-c { background: linear-gradient(90deg, rgba(168,85,247,0.4), var(--purple)); box-shadow: 0 0 8px rgba(168,85,247,0.3); }
+.bf-m { background: linear-gradient(90deg, rgba(0,229,160,0.4), var(--green)); box-shadow: 0 0 8px rgba(0,229,160,0.3); }
+.bf-cs { background: linear-gradient(90deg, rgba(255,215,0,0.4), var(--gold)); box-shadow: 0 0 8px rgba(255,215,0,0.3); }
+
+.bar-pct { font-family: var(--font-hud); font-size: 12px; text-align: right; }
+
+.sys-range {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 8px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+.sys-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  background: var(--blue2);
+  box-shadow: 0 0 8px rgba(0,180,255,0.5);
+}
+
+/* ============================================================
+   PYQ TRACKER
+   ============================================================ */
+.pyq-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pyq-table th {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text3);
+  text-transform: uppercase;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border2);
+  text-align: left;
+  background: rgba(0,0,0,0.2);
+}
+
+.pyq-table td {
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.pyq-table tr:hover td { background: var(--glow); }
+
+.subj-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 3px 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tag-p { background: rgba(0,180,255,0.1); color: var(--blue2); border: 1px solid rgba(0,180,255,0.2); }
+.tag-c { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(168,85,247,0.2); }
+.tag-m { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+
+.status-cycle {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 4px 10px;
+  border: 1px solid;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: transparent;
+  transition: all 0.2s;
+}
+.st-pending { color: var(--text3); border-color: var(--border); }
+.st-pending:hover { border-color: var(--border2); color: var(--text2); }
+.st-active  { color: var(--blue2); border-color: var(--blue); background: var(--glow2); box-shadow: 0 0 8px rgba(0,180,255,0.1); }
+.st-done    { color: var(--green); border-color: var(--green); background: var(--green-dim); box-shadow: 0 0 8px rgba(0,229,160,0.1); }
+
+/* ============================================================
+   FORMULA TRACKER
+   ============================================================ */
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media(max-width:600px) { .formula-grid { grid-template-columns: 1fr 1fr; } }
+@media(max-width:380px) { .formula-grid { grid-template-columns: 1fr; } }
+
+.formula-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.formula-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 12px; height: 12px;
+  border-bottom: 1px solid var(--border2);
+  border-right: 1px solid var(--border2);
+}
+
+.formula-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.formula-card.mastered { border-color: var(--green); background: var(--green-dim); }
+.formula-card.mastered::before {
+  content: '? MASTERED';
+  position: absolute;
+  top: 6px; right: 8px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  color: var(--green);
+  letter-spacing: 0.1em;
+}
+
+.fc-subj { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
+.fc-topic { font-family: var(--font-body); font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.fc-subtopics { font-size: 11px; color: var(--text3); line-height: 1.6; margin-bottom: 10px; }
+
+.fc-progress {
+  display: flex;
+  gap: 4px;
+}
+
+.fcp-dot {
+  width: 8px; height: 8px;
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.fcp-dot.lit { box-shadow: 0 0 6px currentColor; }
+
+/* ============================================================
+   MOCK ANALYSIS
+   ============================================================ */
+.mock-cards { display: flex; flex-direction: column; gap: 16px; }
+
+.mock-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 20px;
+  position: relative;
+}
+
+.mock-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mock-num {
+  font-family: var(--font-hud);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue2);
+  letter-spacing: 0.1em;
+}
+
+.mock-date-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media(max-width:480px) { .score-grid { grid-template-columns: repeat(2,1fr); } }
+
+.score-cell {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  padding: 10px 8px;
+  text-align: center;
+  position: relative;
+}
+
+.score-cell-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.score-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border2);
+  width: 60px;
+  text-align: center;
+  font-family: var(--font-hud);
+  font-size: 20px;
+  font-weight: 700;
+  outline: none;
+  color: var(--blue2);
+  padding: 2px 0;
+}
+.score-input:focus { border-bottom-color: var(--blue); }
+.score-input.sc-p { color: var(--blue2); }
+.score-input.sc-c { color: var(--purple); }
+.score-input.sc-m { color: var(--green); }
+.score-input.sc-t { color: var(--gold2); }
+
+.analysis-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media(max-width:480px) { .analysis-row { grid-template-columns: 1fr; } }
+
+.analysis-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 5px;
+}
+
+/* ============================================================
+   MISTAKE NOTEBOOK
+   ============================================================ */
+.mistake-entries { display: flex; flex-direction: column; gap: 12px; }
+
+.mistake-entry {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--red);
+  padding: 16px;
+  position: relative;
+}
+
+.me-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.me-topic { font-family: var(--font-hud); font-size: 12px; color: var(--blue2); letter-spacing: 0.08em; }
+
+.me-type-tag {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  background: var(--red-dim);
+  border: 1px solid rgba(255,60,90,0.3);
+  color: var(--red);
+}
+
+.me-field { margin-bottom: 10px; }
+.me-field-label { font-family: var(--font-mono); font-size: 8px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+
+.add-entry-btn {
+  font-family: var(--font-hud);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--blue2);
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.add-entry-btn:hover { background: var(--glow2); border-color: var(--blue); box-shadow: 0 0 12px rgba(0,180,255,0.1); }
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+@media(max-width:500px) { .stat-grid { grid-template-columns: repeat(2,1fr); } }
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--blue);
+  padding: 14px 10px;
+  text-align: center;
+  position: relative;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  opacity: 0.6;
+}
+
+.stat-card.gold-top { border-top-color: var(--gold); }
+.stat-card.green-top { border-top-color: var(--green); }
+.stat-card.purple-top { border-top-color: var(--purple); }
+
+.stat-label { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; margin-bottom: 8px; }
+.stat-val { font-family: var(--font-hud); font-size: 24px; font-weight: 700; color: var(--blue2); line-height: 1; }
+.stat-card.gold-top .stat-val { color: var(--gold2); }
+.stat-card.green-top .stat-val { color: var(--green); }
+.stat-card.purple-top .stat-val { color: var(--purple); }
+.stat-sub { font-family: var(--font-mono); font-size: 8px; color: var(--text3); margin-top: 4px; }
+
+.weak-list { display: flex; flex-direction: column; gap: 8px; }
+
+.weak-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+}
+
+.weak-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.wd-p { background: var(--blue2); box-shadow: 0 0 6px var(--blue2); }
+.wd-c { background: var(--purple); box-shadow: 0 0 6px var(--purple); }
+.wd-m { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+.weak-text { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text2); flex: 1; }
+
+.priority-badge {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  padding: 3px 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pb-high { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,60,90,0.3); }
+.pb-med  { background: var(--gold-dim); color: var(--gold2); border: 1px solid rgba(255,215,0,0.3); }
+
+/* ============================================================
+   PRODUCTIVITY
+   ============================================================ */
+.prod-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media(max-width:500px) { .prod-grid { grid-template-columns: 1fr; } }
+
+.prod-block { background: var(--bg2); border: 1px solid var(--border); padding: 16px; }
+
+.pb-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pb-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.prod-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  margin-bottom: 6px;
+  transition: all 0.2s;
+}
+.prod-check:hover { border-color: var(--border); background: var(--glow); }
+.prod-check.done .prod-label { text-decoration: line-through; color: var(--text3); }
+.prod-check.done .sys-checkbox {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+  box-shadow: 0 0 6px rgba(0,229,160,0.4);
+}
+
+.prod-label { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--text2); }
+
+/* ============================================================
+   MINDSET
+   ============================================================ */
+.quote-block {
+  border-left: 2px solid var(--blue);
+  padding: 14px 18px;
+  background: var(--glow);
+  margin-bottom: 12px;
+  position: relative;
+}
+.quote-block::before {
+  content: '?';
+  position: absolute;
+  top: 10px; left: 6px;
+  font-family: var(--font-hud);
+  font-size: 18px;
+  color: var(--blue);
+  opacity: 0.3;
+}
+.quote-text { font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.5; margin-bottom: 6px; }
+.quote-attr { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; color: var(--text3); text-transform: uppercase; }
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+@media(max-width:500px) { .rules-grid { grid-template-columns: 1fr; } }
+
+.rule-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 16px;
+  position: relative;
+}
+
+.rule-num {
+  font-family: var(--font-hud);
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--blue);
+  opacity: 0.15;
+  position: absolute;
+  top: 10px; right: 12px;
+  line-height: 1;
+}
+
+.rule-head { font-family: var(--font-hud); font-size: 11px; color: var(--blue2); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+.rule-text { font-family: var(--font-body); font-size: 13px; color: var(--text3); line-height: 1.6; }
+
+/* ============================================================
+   DIVIDER UTILITY
+   ============================================================ */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), transparent);
+  margin: 18px 0;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes float {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)}
+}
+
+@keyframes scan-line {
+  0%{top:0} 100%{top:100%}
+}
+
+.scan-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,180,255,0.3), transparent);
+  z-index: 999;
+  pointer-events: none;
+  animation: scan-line 4s linear infinite;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg0); }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="scan-overlay"></div>
+
+<div class="app">
+
+  <!-- ----------------------------------
+       COVER / HEADER
+  ---------------------------------- -->
+  <div class="system-boot">
+    <div class="boot-tag">[ SYSTEM INITIALIZED — JIT JEE 2027 PROTOCOL ACTIVE ]</div>
+    <div class="system-title">JIT JEE 2027</div>
+    <div class="system-sub">? REVISION SYSTEM ?</div>
+    <div class="status-bar-top">
+      <div class="status-chip">PCM + CS</div>
+      <div class="status-chip">Hostel Grind</div>
+      <div class="status-chip gold">Target: IIT</div>
+      <div class="status-chip gold">Mock Exam: 16 May</div>
+    </div>
+    <div class="countdown-box">
+      <div class="cd-segment"><div class="cd-num" id="cd-d">--</div><div class="cd-label">Days</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-segment"><div class="cd-num" id="cd-h">--</div><div class="cd-label">Hrs</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-segment"><div class="cd-num" id="cd-m">--</div><div class="cd-label">Min</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-segment"><div class="cd-num" id="cd-s">--</div><div class="cd-label">Sec</div></div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       NAVIGATION
+  ---------------------------------- -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('daily')">[ Daily ]</button>
+    <button class="tab-btn" onclick="showTab('weekly')">[ Weekly ]</button>
+    <button class="tab-btn" onclick="showTab('pyq')">[ PYQ ]</button>
+    <button class="tab-btn" onclick="showTab('formula')">[ Formulas ]</button>
+    <button class="tab-btn" onclick="showTab('mock')">[ Mock Analysis ]</button>
+    <button class="tab-btn" onclick="showTab('mistakes')">[ Mistakes ]</button>
+    <button class="tab-btn" onclick="showTab('progress')">[ Progress ]</button>
+    <button class="tab-btn" onclick="showTab('productivity')">[ Productivity ]</button>
+    <button class="tab-btn" onclick="showTab('mindset')">[ Mindset ]</button>
+  </nav>
+
+  <!-- ----------------------------------
+       DAILY PLANNER
+  ---------------------------------- -->
+  <div id="tab-daily" class="section active">
+    <div class="panel">
+      <div class="panel-title">Daily Quest Board <span class="badge">10–16 MAY</span></div>
+
+      <div class="quest-header">
+        <div>
+          <div class="quest-date" id="active-day-label">Loading...</div>
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.1em;margin-top:4px;text-transform:uppercase">Full Class 11 Mock Exam ? 16 May</div>
+        </div>
+        <div class="quest-day-badge" id="days-remaining">— DAYS TO EXAM</div>
+      </div>
+
+      <!-- Day selector -->
+      <div class="day-selector" id="day-selector"></div>
+
+      <!-- Session blocks -->
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:10px;">? Session Blocks</div>
+      <div class="session-grid">
+        <div class="session-block">
+          <div class="session-label"><span class="session-dot dot-morn"></span><span style="color:var(--gold2)">Morning</span></div>
+          <div id="morning-tasks">
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Mathematics problem solving</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Physics conceptual revision</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Important theory revision</span></div>
+          </div>
+        </div>
+        <div class="session-block">
+          <div class="session-label"><span class="session-dot dot-noon"></span><span style="color:var(--blue2)">Afternoon</span></div>
+          <div id="afternoon-tasks">
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Chemistry theory revision</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Formula revision</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">PYQ practice</span></div>
+          </div>
+        </div>
+        <div class="session-block">
+          <div class="session-label"><span class="session-dot dot-eve"></span><span style="color:var(--purple)">Evening / Night</span></div>
+          <div id="evening-tasks">
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Mock / test analysis</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Weak topic revision</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">One-shot revisions</span></div>
+            <div class="task-item" onclick="toggleTask(this)"><div class="sys-checkbox"></div><span class="task-text">Formula + PYQ revision</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Non-negotiables -->
+      <div class="nn-title">Daily Non-Negotiables</div>
+      <div class="nn-grid">
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">Physics PYQ Revision</div></div>
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">Chemistry Theory + Formula</div></div>
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">Maths Question Practice</div></div>
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">One-Shot Revision</div></div>
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">Formula Revision</div></div>
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">PYQ Practice</div></div>
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">Mock / Test Analysis</div></div>
+        <div class="nn-item" onclick="toggleNN(this)"><div class="nn-check"></div><div class="nn-label">Mistake Review</div></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="notes-area">
+        <div class="notes-label">? Today's Notes / Weak Spots</div>
+        <textarea class="sys-textarea" placeholder="Log weak topics, key errors, anything to revisit..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       WEEKLY TRACKER
+  ---------------------------------- -->
+  <div id="tab-weekly" class="section">
+    <div class="panel">
+      <div class="panel-title">Weekly Sprint Tracker <span class="badge">10–16 MAY</span></div>
+      <div class="week-grid" id="week-grid"></div>
+      <div class="divider"></div>
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:14px;">? Subject Revision Progress</div>
+      <div class="subject-rows">
+        <div class="subj-row">
+          <div class="subj-name sn-p">Physics</div>
+          <div class="bar-track" id="bar-p" onclick="cycleBar('p')"><div class="bar-fill bf-p" id="bf-p" style="width:0%"></div></div>
+          <div class="bar-pct sn-p" id="pct-p">0%</div>
+        </div>
+        <div style="padding:0 0 0 90px;"><input type="range" class="sys-range" min="0" max="100" value="0" oninput="updateBar('p',this.value)" style="width:100%;"></div>
+
+        <div class="subj-row" style="margin-top:8px;">
+          <div class="subj-name sn-c">Chemistry</div>
+          <div class="bar-track" id="bar-c"><div class="bar-fill bf-c" id="bf-c" style="width:0%"></div></div>
+          <div class="bar-pct sn-c" id="pct-c">0%</div>
+        </div>
+        <div style="padding:0 0 0 90px;"><input type="range" class="sys-range" min="0" max="100" value="0" oninput="updateBar('c',this.value)" style="width:100%;"></div>
+
+        <div class="subj-row" style="margin-top:8px;">
+          <div class="subj-name sn-m">Mathematics</div>
+          <div class="bar-track"><div class="bar-fill bf-m" id="bf-m" style="width:0%"></div></div>
+          <div class="bar-pct sn-m" id="pct-m">0%</div>
+        </div>
+        <div style="padding:0 0 0 90px;"><input type="range" class="sys-range" min="0" max="100" value="0" oninput="updateBar('m',this.value)" style="width:100%;"></div>
+
+        <div class="subj-row" style="margin-top:8px;">
+          <div class="subj-name sn-cs">CS / Extra</div>
+          <div class="bar-track"><div class="bar-fill bf-cs" id="bf-cs" style="width:0%"></div></div>
+          <div class="bar-pct sn-cs" id="pct-cs">0%</div>
+        </div>
+        <div style="padding:0 0 0 90px;"><input type="range" class="sys-range" min="0" max="100" value="0" oninput="updateBar('cs',this.value)" style="width:100%;"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:12px;">? Mock Tests Completed</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div class="mock-chip" id="mc1" onclick="toggleMock(1)">MOCK 01</div>
+        <div class="mock-chip" id="mc2" onclick="toggleMock(2)">MOCK 02</div>
+        <div class="mock-chip" id="mc3" onclick="toggleMock(3)">MOCK 03</div>
+        <div class="mock-chip" id="mc4" onclick="toggleMock(4)">MOCK 04</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       PYQ TRACKER
+  ---------------------------------- -->
+  <div id="tab-pyq" class="section">
+    <div class="panel">
+      <div class="panel-title">PYQ Mission Tracker</div>
+      <table class="pyq-table">
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Subject</th>
+            <th>Type</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="pyq-body"></tbody>
+      </table>
+      <div class="divider"></div>
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">? Mathematics PYQs — Year-Wise</div>
+      <table class="pyq-table">
+        <thead><tr><th>Year</th><th>Set</th><th>Status</th></tr></thead>
+        <tbody id="math-pyq-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       FORMULA TRACKER
+  ---------------------------------- -->
+  <div id="tab-formula" class="section">
+    <div class="panel">
+      <div class="panel-title">Formula Mastery Grid</div>
+      <div class="formula-grid" id="formula-grid"></div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       MOCK ANALYSIS
+  ---------------------------------- -->
+  <div id="tab-mock" class="section">
+    <div class="panel">
+      <div class="panel-title">Mock Test Analysis</div>
+      <div class="mock-cards" id="mock-cards-container"></div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       MISTAKE NOTEBOOK
+  ---------------------------------- -->
+  <div id="tab-mistakes" class="section">
+    <div class="panel">
+      <div class="panel-title">Mistake Notebook</div>
+      <div class="mistake-entries" id="mistake-entries">
+        <div class="mistake-entry">
+          <div class="me-head">
+            <div class="me-topic">Physics — Thermodynamics</div>
+            <div class="me-type-tag">Concept Error</div>
+          </div>
+          <div class="me-field"><div class="me-field-label">What went wrong</div>
+            <textarea class="sys-textarea" style="min-height:44px;" placeholder="Describe the mistake..."></textarea>
+          </div>
+          <div class="me-field"><div class="me-field-label">Correct concept / fix</div>
+            <textarea class="sys-textarea" style="min-height:44px;" placeholder="Write the correct understanding..."></textarea>
+          </div>
+        </div>
+
+        <div class="mistake-entry">
+          <div class="me-head">
+            <div class="me-topic">Maths — Algebra</div>
+            <div class="me-type-tag">Calculation Error</div>
+          </div>
+          <div class="me-field"><div class="me-field-label">What went wrong</div>
+            <textarea class="sys-textarea" style="min-height:44px;" placeholder="Describe the mistake..."></textarea>
+          </div>
+          <div class="me-field"><div class="me-field-label">Correct concept / fix</div>
+            <textarea class="sys-textarea" style="min-height:44px;" placeholder="Write the correct understanding..."></textarea>
+          </div>
+        </div>
+
+        <div class="mistake-entry">
+          <div class="me-head">
+            <div class="me-topic">Chemistry — Ionic Equilibrium</div>
+            <div class="me-type-tag">Theory Gap</div>
+          </div>
+          <div class="me-field"><div class="me-field-label">What went wrong</div>
+            <textarea class="sys-textarea" style="min-height:44px;" placeholder="Describe the mistake..."></textarea>
+          </div>
+          <div class="me-field"><div class="me-field-label">Correct concept / fix</div>
+            <textarea class="sys-textarea" style="min-height:44px;" placeholder="Write the correct understanding..."></textarea>
+          </div>
+        </div>
+      </div>
+      <button class="add-entry-btn" onclick="addMistake()">+ Add New Mistake Entry</button>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       PROGRESS
+  ---------------------------------- -->
+  <div id="tab-progress" class="section">
+    <div class="panel">
+      <div class="panel-title">Progress Dashboard</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Days Left</div>
+          <div class="stat-val" id="prog-days">--</div>
+          <div class="stat-sub">to 16 May</div>
+        </div>
+        <div class="stat-card gold-top">
+          <div class="stat-label">Mocks Done</div>
+          <div class="stat-val" id="prog-mocks">0/4</div>
+          <div class="stat-sub">target: 4</div>
+        </div>
+        <div class="stat-card green-top">
+          <div class="stat-label">PYQs Done</div>
+          <div class="stat-val" id="prog-pyq">0</div>
+          <div class="stat-sub">of 12</div>
+        </div>
+        <div class="stat-card purple-top">
+          <div class="stat-label">Formulas</div>
+          <div class="stat-val" id="prog-formula">0</div>
+          <div class="stat-sub">mastered</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:12px;">? Weak Topics — Priority List</div>
+      <div class="weak-list">
+        <div class="weak-item"><span class="weak-dot wd-p"></span><span class="weak-text">Thermodynamics — Carnot cycle / entropy</span><span class="priority-badge pb-high">High</span></div>
+        <div class="weak-item"><span class="weak-dot wd-p"></span><span class="weak-text">Fluid Mechanics — Bernoulli applications</span><span class="priority-badge pb-high">High</span></div>
+        <div class="weak-item"><span class="weak-dot wd-c"></span><span class="weak-text">Ionic Equilibrium — Buffer problems</span><span class="priority-badge pb-high">High</span></div>
+        <div class="weak-item"><span class="weak-dot wd-c"></span><span class="weak-text">Redox Reactions — Half-cell balancing</span><span class="priority-badge pb-med">Med</span></div>
+        <div class="weak-item"><span class="weak-dot wd-m"></span><span class="weak-text">JEE 2019–21 — Mixed problem solving</span><span class="priority-badge pb-med">Med</span></div>
+        <div class="weak-item"><span class="weak-dot wd-p"></span><span class="weak-text">Oscillations — Coupled systems</span><span class="priority-badge pb-med">Med</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="notes-label" style="font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;">? Notes &amp; Extra Weak Topics</div>
+      <textarea class="sys-textarea" placeholder="Add weak topics, observations, goals..."></textarea>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       PRODUCTIVITY
+  ---------------------------------- -->
+  <div id="tab-productivity" class="section">
+    <div class="panel">
+      <div class="panel-title">Productivity Checklist</div>
+      <div class="prod-grid">
+        <div class="prod-block">
+          <div class="pb-title">Morning Protocol</div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Wake up — no snooze</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">No phone for first 30 min</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Review yesterday's mistakes</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Set today's 3 main targets</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Begin Maths session</span></div>
+        </div>
+        <div class="prod-block">
+          <div class="pb-title">Study Protocol</div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Phone on DND during study</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Pomodoro / timed sessions</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">No passive re-reading — active recall</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Write formulas by hand</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Attempt before looking at answer</span></div>
+        </div>
+        <div class="prod-block">
+          <div class="pb-title">Evening Protocol</div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Log all mistakes of the day</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Full mock analysis if mock done</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">One-shot revision of weak topic</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Formula quick-fire recall test</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Prep tomorrow's plan</span></div>
+        </div>
+        <div class="prod-block">
+          <div class="pb-title">Sleep Protocol</div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">No screens 30 min before sleep</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Review key formulas mentally</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">6–7 hours minimum sleep</span></div>
+          <div class="prod-check" onclick="toggleProd(this)"><div class="sys-checkbox"></div><span class="prod-label">Tomorrow's tasks visible on desk</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------
+       MINDSET
+  ---------------------------------- -->
+  <div id="tab-mindset" class="section">
+    <div class="panel">
+      <div class="panel-title">Mindset &amp; Rules</div>
+      <div class="quote-block">
+        <div class="quote-text">"The man who moves a mountain begins by carrying away small stones."</div>
+        <div class="quote-attr">— Confucius</div>
+      </div>
+      <div class="quote-block">
+        <div class="quote-text">"You don't rise to the level of your goals. You fall to the level of your systems."</div>
+        <div class="quote-attr">— James Clear</div>
+      </div>
+      <div class="quote-block" style="border-left-color:var(--gold);">
+        <div class="quote-text">"I alone level up."</div>
+        <div class="quote-attr">— Sung Jin-Woo</div>
+      </div>
+      <div class="quote-block">
+        <div class="quote-text">"Hard work beats talent when talent doesn't work hard."</div>
+        <div class="quote-attr">— Tim Notke</div>
+      </div>
+      <div class="divider"></div>
+      <div class="rules-grid">
+        <div class="rule-card"><div class="rule-num">01</div><div class="rule-head">One Session at a Time</div><div class="rule-text">Don't think about the full exam. Focus on what's in front of you right now. Stay in the session.</div></div>
+        <div class="rule-card"><div class="rule-num">02</div><div class="rule-head">Revision &gt; Re-Reading</div><div class="rule-text">Active recall, PYQs, and self-testing win every time. Passive reading is wasted hours.</div></div>
+        <div class="rule-card"><div class="rule-num">03</div><div class="rule-head">Mistakes Are Data</div><div class="rule-text">Log every error. Understand it. Fix it. The mistake notebook is your edge over everyone who ignores their errors.</div></div>
+        <div class="rule-card"><div class="rule-num">04</div><div class="rule-head">Sleep Is Non-Optional</div><div class="rule-text">6–7 hours minimum. A tired brain retains nothing. Rest is strategy, not weakness.</div></div>
+        <div class="rule-card"><div class="rule-num">05</div><div class="rule-head">Mock ? Verdict</div><div class="rule-text">Every mock is a diagnostic, not a judgment. Analyse every error. The score tells you exactly where to focus next.</div></div>
+        <div class="rule-card"><div class="rule-num">06</div><div class="rule-head">Consistency Wins</div><div class="rule-text">Six focused disciplined days always beats one chaotic all-nighter. Show up every day without fail.</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+<!-- SETTINGS BUTTON (fixed bottom-right) -->
+<button id="settings-fab" onclick="openSettings()" title="Settings" style="
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  width:46px;height:46px;border-radius:0;
+  background:var(--panel);border:1px solid var(--border2);
+  color:var(--blue2);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 18px rgba(0,180,255,0.2);
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  transition:all 0.2s;font-family:var(--font-mono);
+">⚙</button>
+
+<!-- SAVE STATUS INDICATOR -->
+<div id="save-status" style="
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  z-index:9998;font-family:var(--font-mono);font-size:10px;
+  letter-spacing:0.15em;text-transform:uppercase;
+  padding:5px 16px;background:var(--panel);
+  border:1px solid var(--border);color:var(--text3);
+  opacity:0;transition:opacity 0.4s;pointer-events:none;
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+"></div>
+
+<!-- SETTINGS OVERLAY -->
+<div id="settings-overlay" onclick="closeSettings()" style="
+  display:none;position:fixed;inset:0;z-index:10000;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);
+"></div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel" style="
+  display:none;position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);z-index:10001;
+  width:min(700px,95vw);max-height:88vh;overflow-y:auto;
+  background:var(--bg1);border:1px solid var(--border2);
+  border-top:2px solid var(--blue);padding:28px;
+  box-shadow:0 0 60px rgba(0,180,255,0.15);
+">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+    <div style="font-family:var(--font-hud);font-size:12px;letter-spacing:0.2em;color:var(--blue2);text-transform:uppercase;">⚙ System Config</div>
+    <button onclick="closeSettings()" style="background:transparent;border:1px solid var(--border2);color:var(--text3);font-family:var(--font-mono);font-size:10px;padding:5px 12px;cursor:pointer;letter-spacing:0.1em;">✕ CLOSE</button>
+  </div>
+
+  <!-- SPRINT DATES -->
+  <div style="margin-bottom:24px;">
+    <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--gold2);text-transform:uppercase;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">▸ Sprint & Exam Dates</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3);letter-spacing:0.1em;margin-bottom:5px;">SPRINT START</div>
+        <input type="date" id="cfg-start" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:7px 10px;outline:none;color-scheme:dark;">
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3);letter-spacing:0.1em;margin-bottom:5px;">SPRINT END</div>
+        <input type="date" id="cfg-end" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:7px 10px;outline:none;color-scheme:dark;">
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--text3);letter-spacing:0.1em;margin-bottom:5px;">EXAM DATE & TIME</div>
+        <input type="datetime-local" id="cfg-exam" style="width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:7px 10px;outline:none;color-scheme:dark;">
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY TASKS -->
+  <div style="margin-bottom:24px;">
+    <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--gold2);text-transform:uppercase;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">▸ Session Tasks (shared across all days)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--gold);letter-spacing:0.1em;margin-bottom:8px;">☀ MORNING</div>
+        <div id="cfg-morning-tasks"></div>
+        <button onclick="addCfgTask('morning')" style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;background:transparent;border:1px dashed var(--border2);color:var(--text3);padding:5px 10px;cursor:pointer;width:100%;margin-top:6px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue2)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">+ ADD TASK</button>
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--blue2);letter-spacing:0.1em;margin-bottom:8px;">⬡ AFTERNOON</div>
+        <div id="cfg-afternoon-tasks"></div>
+        <button onclick="addCfgTask('afternoon')" style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;background:transparent;border:1px dashed var(--border2);color:var(--text3);padding:5px 10px;cursor:pointer;width:100%;margin-top:6px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue2)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">+ ADD TASK</button>
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono);font-size:8px;color:var(--purple);letter-spacing:0.1em;margin-bottom:8px;">☽ EVENING</div>
+        <div id="cfg-evening-tasks"></div>
+        <button onclick="addCfgTask('evening')" style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;background:transparent;border:1px dashed var(--border2);color:var(--text3);padding:5px 10px;cursor:pointer;width:100%;margin-top:6px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue2)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">+ ADD TASK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NON-NEGOTIABLES -->
+  <div style="margin-bottom:24px;">
+    <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--gold2);text-transform:uppercase;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">▸ Daily Non-Negotiables</div>
+    <div id="cfg-nn-tasks" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+    <button onclick="addCfgNN()" style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;background:transparent;border:1px dashed var(--border2);color:var(--text3);padding:5px 16px;cursor:pointer;margin-top:8px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold2)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">+ ADD NON-NEGOTIABLE</button>
+  </div>
+
+  <!-- PYQ TOPICS -->
+  <div style="margin-bottom:24px;">
+    <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--gold2);text-transform:uppercase;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">▸ PYQ Topics</div>
+    <div id="cfg-pyq-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <button onclick="addCfgPYQ()" style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;background:transparent;border:1px dashed var(--border2);color:var(--text3);padding:5px 16px;cursor:pointer;margin-top:8px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue2)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">+ ADD PYQ TOPIC</button>
+  </div>
+
+  <!-- FORMULA CARDS -->
+  <div style="margin-bottom:24px;">
+    <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--gold2);text-transform:uppercase;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">▸ Formula Cards</div>
+    <div id="cfg-formula-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <button onclick="addCfgFormula()" style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;background:transparent;border:1px dashed var(--border2);color:var(--text3);padding:5px 16px;cursor:pointer;margin-top:8px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">+ ADD FORMULA CARD</button>
+  </div>
+
+  <!-- MOCK TESTS -->
+  <div style="margin-bottom:24px;">
+    <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--gold2);text-transform:uppercase;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">▸ Mock Tests</div>
+    <div id="cfg-mock-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <button onclick="addCfgMock()" style="font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;background:transparent;border:1px dashed var(--border2);color:var(--text3);padding:5px 16px;cursor:pointer;margin-top:8px;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--purple)';this.style.color='var(--purple)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">+ ADD MOCK TEST</button>
+  </div>
+
+  <!-- APPLY + EXPORT/IMPORT -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--border);">
+    <button onclick="applySettings()" style="font-family:var(--font-hud);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;background:var(--glow2);border:1px solid var(--blue);color:var(--blue2);padding:10px 24px;cursor:pointer;transition:all 0.2s;flex:1;min-width:120px;" onmouseover="this.style.background='rgba(0,180,255,0.2)'" onmouseout="this.style.background='var(--glow2)'">▶ APPLY CHANGES</button>
+    <button onclick="exportData()" style="font-family:var(--font-hud);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;background:transparent;border:1px solid var(--border2);color:var(--text2);padding:10px 18px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">⬇ EXPORT</button>
+    <label style="font-family:var(--font-hud);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;background:transparent;border:1px solid var(--border2);color:var(--text2);padding:10px 18px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold2)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">⬆ IMPORT<input type="file" accept=".json" onchange="importData(event)" style="display:none;"></label>
+    <button onclick="resetAllData()" style="font-family:var(--font-hud);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;background:transparent;border:1px solid var(--border);color:var(--text3);padding:10px 18px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">✕ RESET ALL</button>
+  </div>
+</div>
+
+<style>
+.mock-chip {
+  font-family: var(--font-hud);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mock-chip:hover { border-color: var(--border2); color: var(--text2); }
+.mock-chip.done {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-dim);
+  box-shadow: 0 0 10px rgba(0,229,160,0.15);
+}
+/* Settings FAB hover */
+#settings-fab:hover {
+  background: var(--glow2);
+  border-color: var(--blue);
+  box-shadow: 0 0 24px rgba(0,180,255,0.3);
+}
+/* Settings panel scrollbar */
+#settings-panel::-webkit-scrollbar { width: 4px; }
+#settings-panel::-webkit-scrollbar-thumb { background: var(--border2); }
+</style>
+<script>
+/* ============================================================
+   AUTOSAVE ENGINE
+   Key: websitePlanner_data
+   Debounce: 500ms
+   ============================================================ */
+const STORAGE_KEY = 'websitePlanner_data';
+let saveTimer = null;
+
+function showSaveStatus(msg, color) {
+  const el = document.getElementById('save-status');
+  el.textContent = msg;
+  el.style.color = color || 'var(--text3)';
+  el.style.borderColor = color || 'var(--border)';
+  el.style.opacity = '1';
+  clearTimeout(el._hideTimer);
+  if (msg !== 'Saving...') {
+    el._hideTimer = setTimeout(() => { el.style.opacity = '0'; }, 2000);
+  }
+}
+
+function scheduleSave() {
+  showSaveStatus('Saving...', 'var(--blue2)');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persistState, 500);
+}
+
+/* ============================================================
+   DATA CONFIG — default values (overridden by localStorage)
+   ============================================================ */
+const DEFAULT_CONFIG = {
+  examDateStr: '2025-05-16T09:00',
+  sprintStartStr: '2025-05-10',
+  sprintEndStr: '2025-05-16',
+  morningTasks: ['Mathematics problem solving', 'Physics conceptual revision', 'Important theory revision'],
+  afternoonTasks: ['Chemistry theory revision', 'Formula revision', 'PYQ practice'],
+  eveningTasks: ['Mock / test analysis', 'Weak topic revision', 'One-shot revisions', 'Formula + PYQ revision'],
+  nnTasks: ['Physics PYQ Revision', 'Chemistry Theory + Formula', 'Maths Question Practice', 'One-Shot Revision', 'Formula Revision', 'PYQ Practice', 'Mock / Test Analysis', 'Mistake Review'],
+  pyqData: [
+    { topic: 'Thermodynamics', subject: 'Physics', type: 'PYQ + Concept' },
+    { topic: 'Oscillation & Waves', subject: 'Physics', type: 'PYQ' },
+    { topic: 'Fluid Mechanics', subject: 'Physics', type: 'PYQ + Numericals' },
+    { topic: 'Chemical Equilibrium', subject: 'Chemistry', type: 'Theory + PYQ' },
+    { topic: 'Ionic Equilibrium', subject: 'Chemistry', type: 'Theory + PYQ' },
+    { topic: 'Redox Reactions', subject: 'Chemistry', type: 'PYQ' },
+    { topic: 'Hydrocarbons', subject: 'Chemistry', type: 'Theory + Reactions' },
+    { topic: 'Class 11 Maths — Full', subject: 'Mathematics', type: 'One-Shot Revision' },
+    { topic: 'JEE 2019 — Maths', subject: 'Mathematics', type: 'Full PYQ Set' },
+    { topic: 'JEE 2020 — Maths', subject: 'Mathematics', type: 'Full PYQ Set' },
+    { topic: 'JEE 2021 — Maths', subject: 'Mathematics', type: 'Full PYQ Set' },
+  ],
+  formulaData: [
+    { subject: 'Physics', topic: 'Thermodynamics', subs: 'First law, Carnot, Entropy, γ ratios' },
+    { subject: 'Physics', topic: 'Oscillations', subs: 'SHM equations, energy, pendulum types' },
+    { subject: 'Physics', topic: 'Fluid Mechanics', subs: 'Bernoulli, viscosity, Stokes law' },
+    { subject: 'Chemistry', topic: 'Chemical Equilibrium', subs: 'Kp, Kc, Le Chatelier, degree of dissociation' },
+    { subject: 'Chemistry', topic: 'Ionic Equilibrium', subs: 'pH, buffer, Ksp, common ion effect' },
+    { subject: 'Chemistry', topic: 'Redox Reactions', subs: 'Half-reaction, oxidation states, balancing' },
+    { subject: 'Chemistry', topic: 'Hydrocarbons', subs: 'Reactions, IUPAC, mechanism key points' },
+    { subject: 'Mathematics', topic: 'Trigonometry', subs: 'All identities, inverse trig, properties' },
+    { subject: 'Mathematics', topic: 'Sequences & Series', subs: 'AP, GP, HP, AM-GM-HM inequalities' },
+    { subject: 'Mathematics', topic: 'Conic Sections', subs: 'Circle, parabola, ellipse, hyperbola' },
+    { subject: 'Mathematics', topic: 'Complex Numbers', subs: 'Modulus, argument, De Moivre, roots' },
+    { subject: 'Mathematics', topic: 'Permutation & Combination', subs: 'nCr, nPr, derangement, multinomial' },
+  ],
+  mocks: [
+    { label: 'Full Mock Test 1', date: '11 May' },
+    { label: 'Full Mock Test 2', date: '12 May' },
+    { label: 'Full Mock Test 3', date: '14 May' },
+    { label: 'Full Mock Test 4', date: '15 May' },
+  ]
+};
+
+/* ============================================================
+   LIVE CONFIG (loaded from storage or defaults)
+   ============================================================ */
+let CFG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+
+/* ============================================================
+   PROGRESS STATE
+   ============================================================ */
+let STATE = {
+  pyqStatus: {},        // { idx: 0|1|2 }
+  mathPYQStatus: {},
+  formulaMastered: {},  // { idx: true }
+  formulaDots: {},      // { 'cardIdx_dotIdx': true }
+  mocksDone: {},        // { num: true }
+  mockScores: {},       // { mockIdx: { p, c, m } }
+  mockText: {},         // { 'mockIdx_field': text }
+  pipState: {},         // { 'cell_pip': true }
+  tasksDone: {},        // { 'session_idx': true }
+  nnDone: {},           // { idx: true }
+  prodDone: {},         // { 'blockIdx_itemIdx': true }
+  barValues: { p: 0, c: 0, m: 0, cs: 0 },
+  notesDaily: '',
+  notesProgress: '',
+  mistakeEntries: [],   // [{topic, type, wrong, fix}]
+  activeDayIdx: 0,
+};
+
+/* ============================================================
+   DERIVED CONFIG HELPERS
+   ============================================================ */
+function getDays() {
+  const DAY_NAMES = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const start = new Date(CFG.sprintStartStr);
+  const end = new Date(CFG.sprintEndStr);
+  const examDate = new Date(CFG.examDateStr.split('T')[0]);
+  const days = [];
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const dd = new Date(d);
+    const isExam = dd.toDateString() === examDate.toDateString();
+    days.push({
+      date: String(dd.getDate()).padStart(2, '0'),
+      label: DAY_NAMES[dd.getDay()],
+      month: dd.toLocaleString('default', { month: 'short' }),
+      year: dd.getFullYear(),
+      exam: isExam,
+      fullDate: dd.toISOString().split('T')[0]
+    });
+  }
+  return days;
+}
+
+function getFormulaColor(subject) {
+  if (subject === 'Physics') return { color: 'fc-p', tag: 'tag-p', accent: 'var(--blue2)' };
+  if (subject === 'Chemistry') return { color: 'fc-c', tag: 'tag-c', accent: 'var(--purple)' };
+  return { color: 'fc-m', tag: 'tag-m', accent: 'var(--green)' };
+}
+
+/* ============================================================
+   PERSIST & RESTORE STATE
+   ============================================================ */
+function persistState() {
+  try {
+    const payload = { cfg: CFG, state: STATE };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    showSaveStatus('✓ Saved', 'var(--green)');
+  } catch(e) {
+    showSaveStatus('! Save failed', 'var(--red)');
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const payload = JSON.parse(raw);
+    if (payload.cfg) {
+      CFG = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), payload.cfg);
+    }
+    if (payload.state) {
+      STATE = Object.assign(STATE, payload.state);
+    }
+  } catch(e) {
+    console.warn('Failed to load saved state', e);
+  }
+}
+
+/* ============================================================
+   RESTORE UI FROM STATE (called after DOM is rebuilt)
+   ============================================================ */
+function restoreUI() {
+  // PYQ statuses
+  document.querySelectorAll('#pyq-body .status-cycle').forEach((btn, i) => {
+    const s = STATE.pyqStatus[i] || 0;
+    btn.dataset.state = s;
+    btn.className = 'status-cycle ' + statusCycle[s].cls;
+    btn.textContent = statusCycle[s].label;
+  });
+  document.querySelectorAll('#math-pyq-body .status-cycle').forEach((btn, i) => {
+    const s = STATE.mathPYQStatus[i] || 0;
+    btn.dataset.state = s;
+    btn.className = 'status-cycle ' + statusCycle[s].cls;
+    btn.textContent = statusCycle[s].label;
+  });
+
+  // Formula mastered + dots
+  document.querySelectorAll('.formula-card').forEach((card, i) => {
+    if (STATE.formulaMastered[i]) card.classList.add('mastered');
+    card.querySelectorAll('.fcp-dot').forEach((dot, j) => {
+      if (STATE.formulaDots[`${i}_${j}`]) {
+        dot.classList.add('lit');
+        const { accent } = getFormulaColor(CFG.formulaData[i]?.subject || '');
+        dot.style.background = accent;
+      }
+    });
+  });
+
+  // Mocks done chips
+  Object.keys(STATE.mocksDone).forEach(num => {
+    if (STATE.mocksDone[num]) {
+      const el = document.getElementById('mc' + num);
+      if (el) el.classList.add('done');
+    }
+  });
+
+  // Mock scores + text
+  document.querySelectorAll('.mock-card').forEach((card, i) => {
+    const scores = STATE.mockScores[i];
+    if (scores) {
+      const inputs = card.querySelectorAll('input.score-input');
+      if (inputs[0]) inputs[0].value = scores.p || '';
+      if (inputs[1]) inputs[1].value = scores.c || '';
+      if (inputs[2]) inputs[2].value = scores.m || '';
+      const total = (parseInt(scores.p)||0) + (parseInt(scores.c)||0) + (parseInt(scores.m)||0);
+      const totEl = card.querySelector(`#total-${i}`);
+      if (totEl) totEl.textContent = total || '--';
+    }
+    const textareas = card.querySelectorAll('textarea');
+    textareas.forEach((ta, j) => {
+      const key = `${i}_${j}`;
+      if (STATE.mockText[key]) ta.value = STATE.mockText[key];
+    });
+  });
+
+  // Week pips
+  document.querySelectorAll('.wc-pip').forEach(pip => {
+    const key = `${pip.dataset.cell}_${pip.dataset.pip}`;
+    if (STATE.pipState[key]) pip.classList.add('lit');
+  });
+  // Refresh week-cell done state
+  document.querySelectorAll('.week-cell').forEach((cell, i) => {
+    const pips = cell.querySelectorAll('.wc-pip');
+    const litCount = [...pips].filter(p => p.classList.contains('lit')).length;
+    if (litCount === 3) cell.classList.add('done');
+  });
+
+  // Session tasks
+  ['morning', 'afternoon', 'evening'].forEach(session => {
+    document.querySelectorAll(`#${session}-tasks .task-item`).forEach((item, idx) => {
+      if (STATE.tasksDone[`${session}_${idx}`]) {
+        item.classList.add('done');
+        const cb = item.querySelector('.sys-checkbox');
+        if (cb) cb.textContent = '✓';
+      }
+    });
+  });
+
+  // NN items
+  document.querySelectorAll('.nn-item').forEach((item, idx) => {
+    if (STATE.nnDone[idx]) {
+      item.classList.add('done');
+      const cb = item.querySelector('.nn-check');
+      if (cb) cb.textContent = '✓';
+    }
+  });
+
+  // Productivity checks
+  document.querySelectorAll('.prod-check').forEach((item, idx) => {
+    if (STATE.prodDone[idx]) {
+      item.classList.add('done');
+      const cb = item.querySelector('.sys-checkbox');
+      if (cb) cb.textContent = '✓';
+    }
+  });
+
+  // Progress bars
+  ['p','c','m','cs'].forEach(subj => {
+    const val = STATE.barValues[subj] || 0;
+    const bf = document.getElementById('bf-' + subj);
+    const pct = document.getElementById('pct-' + subj);
+    const range = document.querySelector(`.sys-range[oninput*="'${subj}'"]`);
+    if (bf) bf.style.width = val + '%';
+    if (pct) pct.textContent = val + '%';
+    if (range) range.value = val;
+  });
+
+  // Notes
+  const dailyNote = document.querySelector('#tab-daily .sys-textarea');
+  if (dailyNote && STATE.notesDaily) dailyNote.value = STATE.notesDaily;
+  const progressNote = document.querySelector('#tab-progress .sys-textarea');
+  if (progressNote && STATE.notesProgress) progressNote.value = STATE.notesProgress;
+
+  // Mistake entries (dynamic ones)
+  if (STATE.mistakeEntries && STATE.mistakeEntries.length > 0) {
+    const container = document.getElementById('mistake-entries');
+    // Clear existing static mistakes and rebuild from state
+    container.innerHTML = '';
+    STATE.mistakeEntries.forEach((entry, idx) => {
+      const div = createMistakeEl(entry, idx);
+      container.appendChild(div);
+    });
+  }
+
+  updateProgStats();
+}
+
+/* ============================================================
+   COUNTDOWN
+   ============================================================ */
+function updateCountdown() {
+  const now = new Date();
+  const target = new Date(CFG.examDateStr);
+  const diff = target - now;
+  if (diff <= 0) {
+    ['cd-d','cd-h','cd-m','cd-s'].forEach(id => document.getElementById(id).textContent = '0');
+    return;
+  }
+  document.getElementById('cd-d').textContent = Math.floor(diff / 86400000);
+  document.getElementById('cd-h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+}
+setInterval(updateCountdown, 1000);
+
+/* ============================================================
+   BUILD DAY SELECTOR
+   ============================================================ */
+function buildDaySelector() {
+  const wrap = document.getElementById('day-selector');
+  wrap.innerHTML = '';
+  const days = getDays();
+  if (STATE.activeDayIdx >= days.length) STATE.activeDayIdx = 0;
+  days.forEach((d, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'day-btn' + (i === STATE.activeDayIdx ? ' active' : '') + (d.exam ? ' exam-day' : '');
+    btn.innerHTML = `<span class="day-num">${d.date}</span><span style="font-size:7px;letter-spacing:0.1em;">${d.label}</span>`;
+    if (d.exam) btn.innerHTML += `<div style="font-size:6px;color:var(--gold2);margin-top:2px;letter-spacing:0.05em;">EXAM</div>`;
+    btn.onclick = () => setActiveDay(i);
+    wrap.appendChild(btn);
+  });
+  updateDayLabel();
+
+  // Update badge in panel title
+  const days2 = getDays();
+  if (days2.length > 0) {
+    const first = days2[0]; const last = days2[days2.length - 1];
+    document.querySelectorAll('.badge').forEach(b => {
+      if (b.textContent.includes('MAY') || b.textContent.includes('–')) {
+        b.textContent = `${parseInt(first.date)}–${parseInt(last.date)} ${last.month.toUpperCase()}`;
+      }
+    });
+  }
+}
+
+function setActiveDay(idx) {
+  STATE.activeDayIdx = idx;
+  document.querySelectorAll('.day-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  updateDayLabel();
+  scheduleSave();
+}
+
+function updateDayLabel() {
+  const days = getDays();
+  const d = days[STATE.activeDayIdx] || days[0];
+  if (!d) return;
+  const label = document.getElementById('active-day-label');
+  const badge = document.getElementById('days-remaining');
+  const examDate = new Date(CFG.examDateStr.split('T')[0]);
+  const thisDate = new Date(d.fullDate);
+  const daysLeft = Math.max(0, Math.ceil((examDate - thisDate) / 86400000));
+  if (label) label.textContent = `${d.label}, ${d.date} ${d.month} ${d.year}${d.exam ? ' — EXAM DAY 🎯' : ''}`;
+  if (badge) badge.textContent = d.exam ? '🎯 EXAM DAY' : `${daysLeft} DAYS TO EXAM`;
+
+  // Update mock exam note in daily panel
+  const noteEl = document.querySelector('#tab-daily .panel > .quest-header > div > div[style*="font-mono"]');
+  if (noteEl) {
+    const examD = getDays().find(x => x.exam);
+    if (examD) noteEl.textContent = `Full Class 11 Mock Exam — ${examD.date} ${examD.month}`;
+  }
+}
+
+/* ============================================================
+   BUILD DAILY TASKS
+   ============================================================ */
+function buildDailyTasks() {
+  ['morning', 'afternoon', 'evening'].forEach(session => {
+    const container = document.getElementById(`${session}-tasks`);
+    if (!container) return;
+    container.innerHTML = '';
+    const tasks = CFG[`${session}Tasks`] || [];
+    tasks.forEach((text, idx) => {
+      const div = document.createElement('div');
+      div.className = 'task-item';
+      div.innerHTML = `<div class="sys-checkbox"></div><span class="task-text">${text}</span>`;
+      div.onclick = () => {
+        div.classList.toggle('done');
+        const cb = div.querySelector('.sys-checkbox');
+        const done = div.classList.contains('done');
+        cb.textContent = done ? '✓' : '';
+        STATE.tasksDone[`${session}_${idx}`] = done;
+        scheduleSave();
+        updateProgStats();
+      };
+      container.appendChild(div);
+    });
+  });
+
+  // Rebuild NN
+  const nnGrid = document.querySelector('.nn-grid');
+  if (nnGrid) {
+    nnGrid.innerHTML = '';
+    (CFG.nnTasks || []).forEach((label, idx) => {
+      const div = document.createElement('div');
+      div.className = 'nn-item';
+      div.innerHTML = `<div class="nn-check"></div><div class="nn-label">${label}</div>`;
+      div.onclick = () => {
+        div.classList.toggle('done');
+        const cb = div.querySelector('.nn-check');
+        const done = div.classList.contains('done');
+        cb.textContent = done ? '✓' : '';
+        STATE.nnDone[idx] = done;
+        scheduleSave();
+      };
+      nnGrid.appendChild(div);
+    });
+  }
+}
+
+/* ============================================================
+   BUILD WEEK GRID
+   ============================================================ */
+function buildWeekGrid() {
+  const wrap = document.getElementById('week-grid');
+  wrap.innerHTML = '';
+  const days = getDays();
+  const today = new Date().toISOString().split('T')[0];
+  days.forEach((d, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'week-cell' + (d.exam ? ' exam' : '') + (d.fullDate === today ? ' today' : '');
+    cell.innerHTML = `<div class="wc-day">${d.label}</div><div class="wc-date">${d.date}</div>
+      <div class="wc-pips">
+        <div class="wc-pip" data-cell="${i}" data-pip="0" onclick="togglePip(this)"></div>
+        <div class="wc-pip" data-cell="${i}" data-pip="1" onclick="togglePip(this)"></div>
+        <div class="wc-pip" data-cell="${i}" data-pip="2" onclick="togglePip(this)"></div>
+      </div>`;
+    if (d.exam) cell.querySelector('.wc-date').style.color = 'var(--gold2)';
+    wrap.appendChild(cell);
+  });
+}
+
+function togglePip(el) {
+  el.classList.toggle('lit');
+  const key = `${el.dataset.cell}_${el.dataset.pip}`;
+  STATE.pipState[key] = el.classList.contains('lit');
+  const cell = el.closest('.week-cell');
+  const pips = cell.querySelectorAll('.wc-pip');
+  cell.classList.toggle('done', [...pips].filter(p => p.classList.contains('lit')).length === 3);
+  scheduleSave();
+}
+
+/* ============================================================
+   BUILD PYQ TABLE
+   ============================================================ */
+function buildPYQTable() {
+  const tbody = document.getElementById('pyq-body');
+  tbody.innerHTML = '';
+  CFG.pyqData.forEach((row, i) => {
+    const subj = row.subject === 'Physics' ? 'p' : row.subject === 'Chemistry' ? 'c' : 'm';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:600;">${row.topic}</td>
+      <td><span class="subj-tag tag-${subj}">${row.subject.slice(0,4)}</span></td>
+      <td style="font-size:12px;color:var(--text3);">${row.type}</td>
+      <td><button class="status-cycle st-pending" onclick="cyclePYQ(this,${i})" data-state="0">Pending</button></td>`;
+    tbody.appendChild(tr);
+  });
+
+  const tbody2 = document.getElementById('math-pyq-body');
+  tbody2.innerHTML = '';
+  const mathRows = CFG.pyqData.filter(r => r.subject === 'Mathematics');
+  mathRows.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-family:var(--font-hud);font-size:12px;color:var(--gold2);">${row.topic}</td>
+      <td style="font-size:13px;font-weight:500;">${row.type}</td>
+      <td><button class="status-cycle st-pending" onclick="cyclePYQ2(this,${i})" data-state="0">Pending</button></td>`;
+    tbody2.appendChild(tr);
+  });
+}
+
+const statusCycle = [
+  { cls: 'st-pending', label: 'Pending' },
+  { cls: 'st-active',  label: 'In Progress' },
+  { cls: 'st-done',    label: '✓ Done' }
+];
+
+function cyclePYQ(btn, idx) {
+  let state = (parseInt(btn.dataset.state) + 1) % 3;
+  btn.dataset.state = state;
+  btn.className = 'status-cycle ' + statusCycle[state].cls;
+  btn.textContent = statusCycle[state].label;
+  STATE.pyqStatus[idx] = state;
+  scheduleSave();
+  updateProgStats();
+}
+
+function cyclePYQ2(btn, idx) {
+  let state = (parseInt(btn.dataset.state) + 1) % 3;
+  btn.dataset.state = state;
+  btn.className = 'status-cycle ' + statusCycle[state].cls;
+  btn.textContent = statusCycle[state].label;
+  STATE.mathPYQStatus[idx] = state;
+  scheduleSave();
+}
+
+/* ============================================================
+   BUILD FORMULA GRID
+   ============================================================ */
+function buildFormulaGrid() {
+  const wrap = document.getElementById('formula-grid');
+  wrap.innerHTML = '';
+  CFG.formulaData.forEach((f, i) => {
+    const { color, tag, accent } = getFormulaColor(f.subject);
+    const card = document.createElement('div');
+    card.className = 'formula-card';
+    card.innerHTML = `
+      <div class="fc-subj ${color} ${tag}" style="display:inline-block;padding:2px 8px;font-family:var(--font-mono);font-size:8px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">${f.subject}</div>
+      <div class="fc-topic">${f.topic}</div>
+      <div class="fc-subtopics">${f.subs}</div>
+      <div class="fc-progress">
+        ${[0,1,2,3,4].map(j => `<div class="fcp-dot" data-card="${i}" data-dot="${j}" onclick="toggleFormulaDot(this,${i},${j})"></div>`).join('')}
+      </div>`;
+    card.querySelectorAll('.fcp-dot').forEach(d => { d.style.borderColor = accent; });
+    card.onclick = (e) => {
+      if (e.target.classList.contains('fcp-dot')) return;
+      card.classList.toggle('mastered');
+      STATE.formulaMastered[i] = card.classList.contains('mastered');
+      scheduleSave();
+      updateProgStats();
+    };
+    wrap.appendChild(card);
+  });
+}
+
+function toggleFormulaDot(el, cardIdx, dotIdx) {
+  el.classList.toggle('lit');
+  const { accent } = getFormulaColor(CFG.formulaData[cardIdx]?.subject || '');
+  el.style.background = el.classList.contains('lit') ? accent : '';
+  STATE.formulaDots[`${cardIdx}_${dotIdx}`] = el.classList.contains('lit');
+  scheduleSave();
+}
+
+/* ============================================================
+   BUILD MOCK CARDS
+   ============================================================ */
+function buildMockCards() {
+  const wrap = document.getElementById('mock-cards-container');
+  wrap.innerHTML = '';
+  // Also rebuild mock chips in weekly tab
+  const chipWrap = document.querySelector('#tab-weekly .panel > div:last-of-type > div:last-of-type');
+
+  CFG.mocks.forEach((m, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    const div = document.createElement('div');
+    div.className = 'mock-card';
+    div.innerHTML = `
+      <div class="mock-card-header">
+        <div class="mock-num">📋 ${m.label.toUpperCase()}</div>
+        <div class="mock-date-tag">${m.date}</div>
+      </div>
+      <div class="score-grid">
+        <div class="score-cell"><div class="score-cell-label" style="color:var(--blue2)">Physics</div><input class="score-input sc-p" type="number" placeholder="--" min="0" max="120"></div>
+        <div class="score-cell"><div class="score-cell-label" style="color:var(--purple)">Chemistry</div><input class="score-input sc-c" type="number" placeholder="--" min="0" max="120"></div>
+        <div class="score-cell"><div class="score-cell-label" style="color:var(--green)">Maths</div><input class="score-input sc-m" type="number" placeholder="--" min="0" max="120"></div>
+        <div class="score-cell"><div class="score-cell-label" style="color:var(--gold2)">Total</div><div class="score-input sc-t" style="border:none;background:transparent;display:flex;align-items:center;justify-content:center;font-size:20px;" id="total-${i}">--</div></div>
+      </div>
+      <div class="analysis-row">
+        <div><div class="analysis-label">Strong Areas</div><textarea class="sys-textarea" style="min-height:50px;" placeholder="Topics you nailed..."></textarea></div>
+        <div><div class="analysis-label">Weak Areas</div><textarea class="sys-textarea" style="min-height:50px;" placeholder="Topics that need work..."></textarea></div>
+      </div>
+      <div class="analysis-row">
+        <div><div class="analysis-label">Error Analysis</div><textarea class="sys-textarea" style="min-height:50px;" placeholder="Silly mistakes, time issues, concept gaps..."></textarea></div>
+        <div><div class="analysis-label">Action Plan</div><textarea class="sys-textarea" style="min-height:50px;" placeholder="What to fix before next mock..."></textarea></div>
+      </div>`;
+
+    const inputs = div.querySelectorAll('input.score-input');
+    inputs.forEach(inp => {
+      inp.addEventListener('input', () => {
+        let t = 0;
+        inputs.forEach(ip => { t += (parseInt(ip.value) || 0); });
+        div.querySelector(`#total-${i}`).textContent = t || '--';
+        STATE.mockScores[i] = {
+          p: inputs[0].value, c: inputs[1].value, m: inputs[2].value
+        };
+        scheduleSave();
+      });
+    });
+
+    div.querySelectorAll('textarea').forEach((ta, j) => {
+      ta.addEventListener('input', () => {
+        STATE.mockText[`${i}_${j}`] = ta.value;
+        scheduleSave();
+      });
+    });
+
+    wrap.appendChild(div);
+  });
+
+  // Rebuild mock chips
+  rebuildMockChips();
+  updateProgStats();
+}
+
+function rebuildMockChips() {
+  const wrapEl = document.querySelector('#tab-weekly .panel');
+  if (!wrapEl) return;
+  let chipDiv = document.getElementById('mock-chips-row');
+  if (!chipDiv) {
+    chipDiv = document.createElement('div');
+    chipDiv.id = 'mock-chips-row';
+    chipDiv.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;';
+    wrapEl.appendChild(chipDiv);
+  }
+  chipDiv.innerHTML = '';
+  CFG.mocks.forEach((m, i) => {
+    const num = i + 1;
+    const chip = document.createElement('div');
+    chip.className = 'mock-chip' + (STATE.mocksDone[num] ? ' done' : '');
+    chip.id = 'mc' + num;
+    chip.textContent = `MOCK ${String(num).padStart(2,'0')}`;
+    chip.onclick = () => toggleMock(num);
+    chipDiv.appendChild(chip);
+  });
+}
+
+function toggleMock(num) {
+  STATE.mocksDone[num] = !STATE.mocksDone[num];
+  const el = document.getElementById('mc' + num);
+  if (el) el.classList.toggle('done', STATE.mocksDone[num]);
+  scheduleSave();
+  updateProgStats();
+}
+
+/* ============================================================
+   TASK / NN / PROD TOGGLES
+   ============================================================ */
+function toggleTask(el) {
+  el.classList.toggle('done');
+  const cb = el.querySelector('.sys-checkbox');
+  cb.textContent = el.classList.contains('done') ? '✓' : '';
+  scheduleSave();
+}
+
+function toggleNN(el) {
+  el.classList.toggle('done');
+  const cb = el.querySelector('.nn-check');
+  cb.textContent = el.classList.contains('done') ? '✓' : '';
+  scheduleSave();
+}
+
+let _prodCheckIndex = 0;
+function toggleProd(el) {
+  el.classList.toggle('done');
+  const cb = el.querySelector('.sys-checkbox');
+  cb.textContent = el.classList.contains('done') ? '✓' : '';
+  // Find index among all prod-checks
+  const all = document.querySelectorAll('.prod-check');
+  all.forEach((item, idx) => {
+    if (item === el) STATE.prodDone[idx] = el.classList.contains('done');
+  });
+  scheduleSave();
+}
+
+/* ============================================================
+   PROGRESS BARS
+   ============================================================ */
+function updateBar(subj, val) {
+  document.getElementById('bf-' + subj).style.width = val + '%';
+  document.getElementById('pct-' + subj).textContent = val + '%';
+  STATE.barValues[subj] = parseInt(val);
+  scheduleSave();
+}
+
+/* ============================================================
+   PROGRESS STATS
+   ============================================================ */
+function updateProgStats() {
+  const now = new Date();
+  const exam = new Date(CFG.examDateStr.split('T')[0]);
+  document.getElementById('prog-days').textContent = Math.max(0, Math.ceil((exam - now) / 86400000));
+  const md = Object.values(STATE.mocksDone).filter(Boolean).length;
+  document.getElementById('prog-mocks').textContent = `${md}/${CFG.mocks.length}`;
+  const pdone = [...document.querySelectorAll('.status-cycle')].filter(b => b.dataset.state === '2').length;
+  document.getElementById('prog-pyq').textContent = pdone;
+  const fmastered = document.querySelectorAll('.formula-card.mastered').length;
+  document.getElementById('prog-formula').textContent = fmastered;
+  // Update "to X date" sub-label
+  const sub = document.querySelector('#prog-days + .stat-sub, .stat-card:first-child .stat-sub');
+  const days2 = getDays();
+  if (sub && days2.length) sub.textContent = `to ${days2[days2.length-1].date} ${days2[days2.length-1].month}`;
+}
+
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  updateProgStats();
+}
+
+/* ============================================================
+   MISTAKE NOTEBOOK
+   ============================================================ */
+function createMistakeEl(entry, idx) {
+  const div = document.createElement('div');
+  div.className = 'mistake-entry';
+  div.dataset.idx = idx;
+  div.innerHTML = `
+    <div class="me-head">
+      <input class="me-topic-input" style="background:transparent;border:none;border-bottom:1px solid var(--border2);color:var(--blue2);font-family:var(--font-hud);font-size:12px;letter-spacing:0.08em;outline:none;width:55%;" placeholder="Subject — Topic..." value="${entry.topic || ''}">
+      <select class="me-type-select" style="background:var(--bg2);border:1px solid var(--border);color:var(--text3);font-family:var(--font-mono);font-size:9px;padding:3px 8px;outline:none;letter-spacing:0.08em;">
+        <option${entry.type === 'Concept Error' ? ' selected' : ''}>Concept Error</option>
+        <option${entry.type === 'Calculation Error' ? ' selected' : ''}>Calculation Error</option>
+        <option${entry.type === 'Theory Gap' ? ' selected' : ''}>Theory Gap</option>
+        <option${entry.type === 'Silly Mistake' ? ' selected' : ''}>Silly Mistake</option>
+        <option${entry.type === 'Time Management' ? ' selected' : ''}>Time Management</option>
+      </select>
+    </div>
+    <div class="me-field"><div class="me-field-label">What went wrong</div><textarea class="sys-textarea" style="min-height:44px;" placeholder="Describe the mistake...">${entry.wrong || ''}</textarea></div>
+    <div class="me-field"><div class="me-field-label">Correct concept / fix</div><textarea class="sys-textarea" style="min-height:44px;" placeholder="Write the correct understanding...">${entry.fix || ''}</textarea></div>`;
+
+  // Save on change
+  div.querySelector('.me-topic-input').addEventListener('input', () => {
+    STATE.mistakeEntries[idx] = getMistakeData(div);
+    scheduleSave();
+  });
+  div.querySelector('.me-type-select').addEventListener('change', () => {
+    STATE.mistakeEntries[idx] = getMistakeData(div);
+    scheduleSave();
+  });
+  div.querySelectorAll('textarea').forEach(ta => {
+    ta.addEventListener('input', () => {
+      STATE.mistakeEntries[idx] = getMistakeData(div);
+      scheduleSave();
+    });
+  });
+  return div;
+}
+
+function getMistakeData(div) {
+  const tas = div.querySelectorAll('textarea');
+  return {
+    topic: div.querySelector('.me-topic-input').value,
+    type: div.querySelector('.me-type-select').value,
+    wrong: tas[0] ? tas[0].value : '',
+    fix: tas[1] ? tas[1].value : ''
+  };
+}
+
+function addMistake() {
+  const idx = STATE.mistakeEntries.length;
+  STATE.mistakeEntries.push({ topic: '', type: 'Concept Error', wrong: '', fix: '' });
+  const container = document.getElementById('mistake-entries');
+  const div = createMistakeEl(STATE.mistakeEntries[idx], idx);
+  container.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth' });
+  scheduleSave();
+}
+
+/* ============================================================
+   NOTES AUTOSAVE WIRING
+   ============================================================ */
+function wireNotesAutosave() {
+  const dailyNote = document.querySelector('#tab-daily .sys-textarea');
+  if (dailyNote) {
+    dailyNote.addEventListener('input', () => { STATE.notesDaily = dailyNote.value; scheduleSave(); });
+  }
+  const progressNote = document.querySelector('#tab-progress .sys-textarea');
+  if (progressNote) {
+    progressNote.addEventListener('input', () => { STATE.notesProgress = progressNote.value; scheduleSave(); });
+  }
+}
+
+/* ============================================================
+   SETTINGS PANEL
+   ============================================================ */
+function openSettings() {
+  populateSettingsPanel();
+  document.getElementById('settings-overlay').style.display = 'block';
+  document.getElementById('settings-panel').style.display = 'block';
+}
+
+function closeSettings() {
+  document.getElementById('settings-overlay').style.display = 'none';
+  document.getElementById('settings-panel').style.display = 'none';
+}
+
+function populateSettingsPanel() {
+  document.getElementById('cfg-start').value = CFG.sprintStartStr;
+  document.getElementById('cfg-end').value = CFG.sprintEndStr;
+  document.getElementById('cfg-exam').value = CFG.examDateStr;
+
+  // Session tasks
+  ['morning','afternoon','evening'].forEach(session => {
+    const container = document.getElementById(`cfg-${session}-tasks`);
+    container.innerHTML = '';
+    (CFG[`${session}Tasks`] || []).forEach((text, idx) => {
+      container.appendChild(makeCfgTaskRow(session, text, idx));
+    });
+  });
+
+  // NN
+  const nnContainer = document.getElementById('cfg-nn-tasks');
+  nnContainer.innerHTML = '';
+  (CFG.nnTasks || []).forEach((text, idx) => {
+    nnContainer.appendChild(makeCfgNNRow(text, idx));
+  });
+
+  // PYQ
+  const pyqContainer = document.getElementById('cfg-pyq-list');
+  pyqContainer.innerHTML = '';
+  CFG.pyqData.forEach((row, idx) => {
+    pyqContainer.appendChild(makeCfgPYQRow(row, idx));
+  });
+
+  // Formula
+  const formulaContainer = document.getElementById('cfg-formula-list');
+  formulaContainer.innerHTML = '';
+  CFG.formulaData.forEach((row, idx) => {
+    formulaContainer.appendChild(makeCfgFormulaRow(row, idx));
+  });
+
+  // Mocks
+  const mockContainer = document.getElementById('cfg-mock-list');
+  mockContainer.innerHTML = '';
+  CFG.mocks.forEach((m, idx) => {
+    mockContainer.appendChild(makeCfgMockRow(m, idx));
+  });
+}
+
+function cfgInputStyle() {
+  return 'background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-family:var(--font-mono);font-size:11px;padding:5px 8px;outline:none;flex:1;min-width:0;';
+}
+
+function cfgDelBtn(onclick) {
+  return `<button onclick="${onclick}" style="background:transparent;border:1px solid rgba(255,60,90,0.3);color:var(--red);font-family:var(--font-mono);font-size:10px;padding:4px 8px;cursor:pointer;flex-shrink:0;" onmouseover="this.style.background='var(--red-dim)'" onmouseout="this.style.background='transparent'">✕</button>`;
+}
+
+function makeCfgTaskRow(session, text, idx) {
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:5px;margin-bottom:5px;';
+  div.innerHTML = `<input class="cfg-task-input" value="${text}" style="${cfgInputStyle()}">${cfgDelBtn(`removeCfgTask('${session}',${idx})`)}`;
+  return div;
+}
+
+function makeCfgNNRow(text, idx) {
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:5px;margin-bottom:5px;';
+  div.innerHTML = `<input class="cfg-nn-input" value="${text}" style="${cfgInputStyle()}">${cfgDelBtn(`removeCfgNN(${idx})`)}`;
+  return div;
+}
+
+function makeCfgPYQRow(row, idx) {
+  const subjectOpts = ['Physics','Chemistry','Mathematics'].map(s =>
+    `<option${row.subject === s ? ' selected' : ''}>${s}</option>`).join('');
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:5px;margin-bottom:5px;flex-wrap:wrap;';
+  div.innerHTML = `
+    <input placeholder="Topic" value="${row.topic}" style="${cfgInputStyle()}min-width:120px;">
+    <select style="${cfgInputStyle()}min-width:100px;max-width:120px;">${subjectOpts}</select>
+    <input placeholder="Type" value="${row.type}" style="${cfgInputStyle()}min-width:100px;">
+    ${cfgDelBtn(`removeCfgPYQ(${idx})`)}`;
+  return div;
+}
+
+function makeCfgFormulaRow(row, idx) {
+  const subjectOpts = ['Physics','Chemistry','Mathematics'].map(s =>
+    `<option${row.subject === s ? ' selected' : ''}>${s}</option>`).join('');
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:5px;margin-bottom:5px;flex-wrap:wrap;';
+  div.innerHTML = `
+    <select style="${cfgInputStyle()}min-width:100px;max-width:120px;">${subjectOpts}</select>
+    <input placeholder="Topic" value="${row.topic}" style="${cfgInputStyle()}min-width:120px;">
+    <input placeholder="Sub-topics" value="${row.subs}" style="${cfgInputStyle()}min-width:160px;">
+    ${cfgDelBtn(`removeCfgFormula(${idx})`)}`;
+  return div;
+}
+
+function makeCfgMockRow(m, idx) {
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:5px;margin-bottom:5px;';
+  div.innerHTML = `
+    <input placeholder="Test name" value="${m.label}" style="${cfgInputStyle()}">
+    <input placeholder="Date (e.g. 11 May)" value="${m.date}" style="${cfgInputStyle()}max-width:100px;">
+    ${cfgDelBtn(`removeCfgMock(${idx})`)}`;
+  return div;
+}
+
+// Add row helpers
+function addCfgTask(session) {
+  const container = document.getElementById(`cfg-${session}-tasks`);
+  const idx = container.children.length;
+  container.appendChild(makeCfgTaskRow(session, '', idx));
+}
+function addCfgNN() {
+  const container = document.getElementById('cfg-nn-tasks');
+  container.appendChild(makeCfgNNRow('', container.children.length));
+}
+function addCfgPYQ() {
+  const container = document.getElementById('cfg-pyq-list');
+  container.appendChild(makeCfgPYQRow({ topic: '', subject: 'Physics', type: '' }, container.children.length));
+}
+function addCfgFormula() {
+  const container = document.getElementById('cfg-formula-list');
+  container.appendChild(makeCfgFormulaRow({ subject: 'Physics', topic: '', subs: '' }, container.children.length));
+}
+function addCfgMock() {
+  const container = document.getElementById('cfg-mock-list');
+  container.appendChild(makeCfgMockRow({ label: '', date: '' }, container.children.length));
+}
+
+// Remove row helpers
+function removeCfgTask(session, idx) {
+  const container = document.getElementById(`cfg-${session}-tasks`);
+  if (container.children[idx]) container.children[idx].remove();
+  renumberRows(container);
+}
+function removeCfgNN(idx) {
+  const container = document.getElementById('cfg-nn-tasks');
+  if (container.children[idx]) container.children[idx].remove();
+}
+function removeCfgPYQ(idx) {
+  const container = document.getElementById('cfg-pyq-list');
+  if (container.children[idx]) container.children[idx].remove();
+}
+function removeCfgFormula(idx) {
+  const container = document.getElementById('cfg-formula-list');
+  if (container.children[idx]) container.children[idx].remove();
+}
+function removeCfgMock(idx) {
+  const container = document.getElementById('cfg-mock-list');
+  if (container.children[idx]) container.children[idx].remove();
+}
+function renumberRows(container) {} // rows are read on apply, no need to renumber
+
+/* ============================================================
+   APPLY SETTINGS
+   ============================================================ */
+function applySettings() {
+  CFG.sprintStartStr = document.getElementById('cfg-start').value || CFG.sprintStartStr;
+  CFG.sprintEndStr = document.getElementById('cfg-end').value || CFG.sprintEndStr;
+  CFG.examDateStr = document.getElementById('cfg-exam').value || CFG.examDateStr;
+
+  // Read session tasks
+  ['morning','afternoon','evening'].forEach(session => {
+    CFG[`${session}Tasks`] = [...document.querySelectorAll(`#cfg-${session}-tasks input`)].map(i => i.value).filter(Boolean);
+  });
+
+  // NN tasks
+  CFG.nnTasks = [...document.querySelectorAll('#cfg-nn-tasks input')].map(i => i.value).filter(Boolean);
+
+  // PYQ
+  CFG.pyqData = [];
+  document.querySelectorAll('#cfg-pyq-list > div').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const sel = row.querySelector('select');
+    if (inputs[0] && inputs[0].value) {
+      CFG.pyqData.push({ topic: inputs[0].value, subject: sel ? sel.value : 'Physics', type: inputs[1] ? inputs[1].value : '' });
+    }
+  });
+
+  // Formula
+  CFG.formulaData = [];
+  document.querySelectorAll('#cfg-formula-list > div').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const sel = row.querySelector('select');
+    if (inputs[0] && inputs[0].value) {
+      CFG.formulaData.push({ subject: sel ? sel.value : 'Physics', topic: inputs[0].value, subs: inputs[1] ? inputs[1].value : '' });
+    }
+  });
+
+  // Mocks
+  CFG.mocks = [];
+  document.querySelectorAll('#cfg-mock-list > div').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    if (inputs[0] && inputs[0].value) {
+      CFG.mocks.push({ label: inputs[0].value, date: inputs[1] ? inputs[1].value : '' });
+    }
+  });
+
+  // Clear transient state that depends on structure
+  STATE.pyqStatus = {};
+  STATE.mathPYQStatus = {};
+  STATE.formulaMastered = {};
+  STATE.formulaDots = {};
+  STATE.tasksDone = {};
+  STATE.nnDone = {};
+
+  closeSettings();
+  rebuildAll();
+  persistState();
+  showSaveStatus('✓ Settings applied & saved', 'var(--green)');
+}
+
+/* ============================================================
+   FULL REBUILD
+   ============================================================ */
+function rebuildAll() {
+  buildDaySelector();
+  buildDailyTasks();
+  buildWeekGrid();
+  buildPYQTable();
+  buildFormulaGrid();
+  buildMockCards();
+  restoreUI();
+  wireNotesAutosave();
+  updateCountdown();
+  updateProgStats();
+}
+
+/* ============================================================
+   EXPORT / IMPORT / RESET
+   ============================================================ */
+function exportData() {
+  const payload = { cfg: CFG, state: STATE };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `jit_planner_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const payload = JSON.parse(e.target.result);
+      if (payload.cfg) CFG = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), payload.cfg);
+      if (payload.state) STATE = Object.assign(STATE, payload.state);
+      closeSettings();
+      rebuildAll();
+      persistState();
+      showSaveStatus('✓ Imported successfully', 'var(--green)');
+    } catch(err) {
+      showSaveStatus('! Import failed', 'var(--red)');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAllData() {
+  if (!confirm('This will clear ALL saved progress and reset to defaults. Are you sure?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  CFG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  STATE = { pyqStatus:{}, mathPYQStatus:{}, formulaMastered:{}, formulaDots:{}, mocksDone:{}, mockScores:{}, mockText:{}, pipState:{}, tasksDone:{}, nnDone:{}, prodDone:{}, barValues:{p:0,c:0,m:0,cs:0}, notesDaily:'', notesProgress:'', mistakeEntries:[], activeDayIdx:0 };
+  closeSettings();
+  rebuildAll();
+  showSaveStatus('✓ Reset complete', 'var(--gold2)');
+}
+
+/* ============================================================
+   PARTICLE BACKGROUND
+   ============================================================ */
+(function initParticles() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let W, H;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 60; i++) {
+    particles.push({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, r: Math.random() * 1.2 + 0.3, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, a: Math.random() * 0.5 + 0.1 });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,180,255,${p.a})`; ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    });
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,180,255,${0.04 * (1 - dist/120)})`; ctx.lineWidth = 0.5; ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadState();
+rebuildAll();
+
+// Wire prod checks
+document.querySelectorAll('.prod-check').forEach((item, idx) => {
+  item.onclick = () => {
+    item.classList.toggle('done');
+    const cb = item.querySelector('.sys-checkbox');
+    cb.textContent = item.classList.contains('done') ? '✓' : '';
+    STATE.prodDone[idx] = item.classList.contains('done');
+    scheduleSave();
+  };
+});
+// Restore prod checks
+document.querySelectorAll('.prod-check').forEach((item, idx) => {
+  if (STATE.prodDone[idx]) {
+    item.classList.add('done');
+    const cb = item.querySelector('.sys-checkbox');
+    if (cb) cb.textContent = '✓';
+  }
+});
+
+</script>
+</body>
+</html>
